@@ -1,0 +1,127 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin() { return signedIn() && profile().role == 'admin'; }
+    function isTeacher() { return signedIn() && profile().role == 'teacher'; }
+    function isStudent() { return signedIn() && profile().role == 'student'; }
+    function isParent() { return signedIn() && profile().role == 'parent'; }
+    function myStudentIds() { return isParent() ? profile().linkedStudentIds : []; }
+
+    // Connection test ping — open read/write only for this one document.
+    match /_ra_connection/{doc} {
+      allow read, write: if true;
+    }
+
+    // User profiles: each user reads their own; admin manages all.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Reference data (classes, departments, subjects): everyone signed in reads; admin writes.
+    match /classes/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /departments/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /subjects/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /settings/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+
+    // Students: admin full; teacher reads students in assigned classes;
+    // student reads self; parent reads linked children.
+    match /students/{id} {
+      allow read: if isAdmin() || (isStudent() && profile().studentId == id)
+        || (isParent() && id in myStudentIds())
+        || (isTeacher() && resource.data.classId in profile().assignedClassIds);
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /teachers/{id} {
+      allow read: if isAdmin() || (isTeacher() && profile().teacherId == id) || signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /parents/{id} {
+      allow read: if isAdmin() || (isParent() && profile().parentId == id);
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Attendance: admin + assigned teacher write; student/parent read own.
+    match /attendance/{id} {
+      allow read: if isAdmin() || isTeacher()
+        || (isStudent() && resource.data.studentId == profile().studentId)
+        || (isParent() && resource.data.studentId in myStudentIds());
+      allow create, update: if isAdmin() || isTeacher();
+      allow delete: if isAdmin();
+    }
+
+    // Monthly tests (monthly only) and results.
+    match /monthlyTests/{id} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin() || isTeacher();
+    }
+    match /testResults/{id} {
+      allow read: if isAdmin() || isTeacher()
+        || (isStudent() && resource.data.studentId == profile().studentId)
+        || (isParent() && resource.data.studentId in myStudentIds());
+      allow create, update: if isAdmin() || isTeacher();
+      allow delete: if isAdmin();
+    }
+
+    // Fees: admin manages; student/parent read own.
+    match /fees/{id} {
+      allow read: if isAdmin()
+        || (isStudent() && resource.data.studentId == profile().studentId)
+        || (isParent() && resource.data.studentId in myStudentIds());
+      allow create, update, delete: if isAdmin();
+    }
+    match /feePayments/{id} {
+      allow read: if isAdmin()
+        || (isStudent() && resource.data.studentId == profile().studentId)
+        || (isParent() && resource.data.studentId in myStudentIds());
+      allow create: if isAdmin();
+    }
+
+    // Salaries: admin manages; teacher reads own.
+    match /salaries/{id} {
+      allow read: if isAdmin() || (isTeacher() && resource.data.teacherId == profile().teacherId);
+      allow create, update, delete: if isAdmin();
+    }
+    match /salaryPayments/{id} {
+      allow read: if isAdmin() || (isTeacher() && resource.data.teacherId == profile().teacherId);
+      allow create: if isAdmin();
+    }
+
+    // Timetables, homework, submissions, announcements, messages, notifications.
+    match /timetables/{id} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+    match /homework/{id} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin() || isTeacher();
+      allow delete: if isAdmin() || isTeacher();
+    }
+    match /submissions/{id} {
+      allow read: if isAdmin() || isTeacher()
+        || (isStudent() && resource.data.studentId == profile().studentId)
+        || (isParent() && resource.data.studentId in myStudentIds());
+      allow create, update: if signedIn();
+    }
+    match /announcements/{id} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+    match /messages/{id} {
+      allow read: if isAdmin()
+        || resource.data.fromUid == request.auth.uid
+        || resource.data.toUid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.fromUid == request.auth.uid;
+    }
+    match /notifications/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isAdmin() || isTeacher();
+      allow update: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+  }
+}

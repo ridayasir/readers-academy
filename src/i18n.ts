@@ -1,0 +1,88 @@
+import type { Lang } from './types'
+
+type Dict = Record<string, string>
+const en: Dict = {
+  app: 'Readers Academy', tagline: 'Class 8th to Graduation',
+  signIn: 'Sign in', signOut: 'Sign out', loginId: 'Login ID', password: 'Password',
+  role: 'Role', admin: 'Admin', student: 'Student', teacher: 'Teacher', parent: 'Parent',
+  dashboard: 'Dashboard', students: 'Students', teachers: 'Teachers', parents: 'Parents',
+  classes: 'Classes', attendance: 'Attendance', tests: 'Monthly Tests', results: 'Results',
+  fees: 'Fees', salaries: 'Salaries', timetable: 'Timetable', homework: 'Homework',
+  announcements: 'Announcements', messages: 'Messages', reports: 'Reports',
+  firebase: 'Firebase Connection', settings: 'Settings',
+  overview: 'Overview', totalStudents: 'Total Students', totalTeachers: 'Total Teachers',
+  collected: 'Fee Collected', pendingDues: 'Pending Dues', attendanceToday: "Today's Attendance",
+  addStudent: 'Admit Student', addTeacher: 'Add Teacher', addParent: 'Add Parent',
+  name: 'Full Name', fatherName: "Father's Name", dob: 'Date of Birth', gender: 'Gender',
+  phone: 'Contact Number', address: 'Address', class: 'Class', department: 'Department',
+  subjects: 'Subjects', admissionDate: 'Admission Date', monthlyFee: 'Monthly Fee (PKR)',
+  emergency: 'Emergency Contact', parentName: 'Parent / Guardian Name',
+  qualification: 'Qualification', experience: 'Experience', salary: 'Monthly Salary',
+  joiningDate: 'Joining Date', save: 'Save', cancel: 'Cancel', edit: 'Edit', delete: 'Delete',
+  search: 'Search…', month: 'Month', date: 'Date', subject: 'Subject', marks: 'Marks',
+  obtained: 'Obtained', total: 'Total', percentage: 'Percentage', grade: 'Grade',
+  status: 'Status', paid: 'Paid', unpaid: 'Unpaid', partial: 'Partially Paid', overdue: 'Overdue',
+  recordPayment: 'Record Cash Payment', generateVouchers: 'Generate Monthly Vouchers',
+  voucher: 'Fee Voucher', receipt: 'Receipt', print: 'Print',
+  present: 'Present', absent: 'Absent', leave: 'Leave', markAttendance: 'Mark Attendance',
+  syllabus: 'Syllabus', maxMarks: 'Max Marks', passingMarks: 'Passing Marks',
+  title: 'Title', description: 'Description', dueDate: 'Due Date',
+  newAnnouncement: 'New Announcement', send: 'Send', inbox: 'Inbox',
+  cashOnly: 'Fees are cash only — pay at the academy office. Monthly tests only.',
+  welcome: 'Welcome to Readers Academy', noData: 'No records yet.',
+  createAdmin: 'Create Admin Account', adminHint: 'First run: create the admin account. There is no default password.',
+  invalidLogin: 'Invalid login ID, password or role.',
+  wrongPassword: 'Password is incorrect for this Login ID.',
+  unknownId: 'No account found with this Login ID.',
+  wrongRole: 'This account is not a {role} account. Choose the correct login.',
+  testConnection: 'Test connection', syncRecords: 'Sync records to Firestore',
+  connected: 'Connected', notEnabled: 'Not enabled yet', rulesNeeded: 'Rules needed', error: 'Error',
+  storageSkipped: 'Storage is skipped — it needs the Blaze plan. Photos are kept as a note / link in the record.',
+}
+const ur: Dict = {
+  app: 'ریڈرز اکیڈمی', tagline: 'کلاس 8th تا گریجویشن',
+  signIn: 'سائن ان', signOut: 'سائن آؤٹ', loginId: 'لاگ ان آئی ڈی', password: 'پاس ورڈ',
+  role: 'کردار', admin: 'ایڈمن', student: 'طالب علم', teacher: 'استاد', parent: 'والدین',
+  dashboard: 'ڈیش بورڈ', students: 'طلبہ', teachers: 'اساتذہ', parents: 'والدین',
+  classes: 'کلاسز', attendance: 'حاضری', tests: 'ماہانہ ٹیسٹ', results: 'نتائج',
+  fees: 'فیس', salaries: 'تنخواہیں', timetable: 'ٹائم ٹیبل', homework: 'ہوم ورک',
+  announcements: 'اعلانات', messages: 'پیغامات', reports: 'رپورٹس',
+  firebase: 'فائر بیس کنکشن', settings: 'ترتیبات',
+  overview: 'جائزہ', totalStudents: 'کل طلبہ', totalTeachers: 'کل اساتذہ',
+  collected: 'وصول شدہ فیس', pendingDues: 'بقایا واجبات', attendanceToday: 'آج کی حاضری',
+  addStudent: 'داخلہ دیں', addTeacher: 'استاد شامل کریں', addParent: 'والدین شامل کریں',
+  name: 'پورا نام', fatherName: 'والد کا نام', dob: 'تاریخ پیدائش', gender: 'جنس',
+  phone: 'رابطہ نمبر', address: 'پتہ', class: 'کلاس', department: 'شعبہ',
+  subjects: 'مضامین', admissionDate: 'داخلہ تاریخ', monthlyFee: 'ماہانہ فیس (روپے)',
+  emergency: 'ایمرجنسی رابطہ', parentName: 'والد / سرپرست کا نام',
+  qualification: 'تعلیم', experience: 'تجربہ', salary: 'ماہانہ تنخواہ',
+  joiningDate: 'شمولیت کی تاریخ', save: 'محفوظ کریں', cancel: 'منسوخ کریں', edit: 'ترمیم', delete: 'حذف کریں',
+  search: 'تلاش کریں…', month: 'مہینہ', date: 'تاریخ', subject: 'مضمون', marks: 'نمبر',
+  obtained: 'حاصل کردہ', total: 'کل', percentage: 'فیصد', grade: 'گریڈ',
+  status: 'حالت', paid: 'ادا شدہ', unpaid: 'غیر ادا شدہ', partial: 'جزوی ادا شدہ', overdue: 'واجب الادا',
+  recordPayment: 'نقد ادائیگی درج کریں', generateVouchers: 'ماہانہ واؤچر بنائیں',
+  voucher: 'فیس واؤچر', receipt: 'رسید', print: 'پرنٹ کریں',
+  present: 'حاضر', absent: 'غیر حاضر', leave: 'رخصت', markAttendance: 'حاضری لگائیں',
+  syllabus: 'نصاب', maxMarks: 'کل نمبر', passingMarks: 'پاس نمبر',
+  title: 'عنوان', description: 'تفصیل', dueDate: 'آخری تاریخ',
+  newAnnouncement: 'نیا اعلان', send: 'بھیجیں', inbox: 'ان باکس',
+  cashOnly: 'فیس صرف نقد — اکیڈمی آفس میں ادا کریں۔ صرف ماہانہ ٹیسٹ۔',
+  welcome: 'ریڈرز اکیڈمی میں خوش آمدید', noData: 'ابھی کوئی ریکارڈ نہیں۔',
+  createAdmin: 'ایڈمن اکاؤنٹ بنائیں', adminHint: 'پہلی بار: ایڈمن اکاؤنٹ بنائیں۔ کوئی ڈیفالٹ پاس ورڈ نہیں ہے۔',
+  invalidLogin: 'لاگ ان آئی ڈی، پاس ورڈ یا کردار غلط ہے۔',
+  wrongPassword: 'اس لاگ ان آئی ڈی کے لیے پاس ورڈ غلط ہے۔',
+  unknownId: 'اس لاگ ان آئی ڈی کا کوئی اکاؤنٹ نہیں ملا۔',
+  wrongRole: 'یہ اکاؤنٹ {role} کا نہیں ہے۔ درست لاگ ان منتخب کریں۔',
+  testConnection: 'کنکشن ٹیسٹ کریں', syncRecords: 'ریکارڈ فائر اسٹور میں بھیجیں',
+  connected: 'منسلک', notEnabled: 'ابھی فعال نہیں', rulesNeeded: 'قواعد درکار ہیں', error: 'خرابی',
+  storageSkipped: 'اسٹوریج چھوڑ دیا گیا — اس کے لیے Blaze پلان چاہیے۔ تصاویر ریکارڈ میں نوٹ / لنک کے طور پر رکھی جاتی ہیں۔',
+}
+
+export function t(lang: Lang, key: string): string {
+  const d = lang === 'ur' ? ur : en
+  return (d[key] ?? en[key] ?? key).replace('{role}', key)
+}
+export function translate(lang: Lang, key: string, role?: string): string {
+  const s = t(lang, key)
+  return role ? s.replace('{role}', role) : s
+}
