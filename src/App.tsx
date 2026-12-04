@@ -10,6 +10,7 @@ import { StudentDashboard } from './components/StudentDash'
 import { TeacherDashboard } from './components/TeacherDash'
 import { ParentDashboard } from './components/ParentDash'
 import { FirebasePanel } from './components/FirebasePanel'
+import { AnimatedStudents } from './components/AnimatedStudents'
 import './index.css'
 
 const ROLES: Role[] = ['admin', 'student', 'teacher', 'parent']
@@ -165,8 +166,24 @@ function LoginScreen({ lang, setLang, needsSetup, setNeedsSetup, onDemoLogin }: 
     } finally { setBusy(false) }
   }
 
+  const tickerItems = ['Class 8th', 'Class 9th', 'Class 10th', 'Inter 1st Year', 'Inter 2nd Year', 'BS 1st Year', 'BS 2nd Year', 'BS 3rd Year', 'BS 4th Year']
   return (
-    <div className="login-wrap">
+    <div className="login-split">
+      <aside className="login-hero">
+        <h2>{translate(lang, 'app')}<span>{translate(lang, 'tagline')}</span></h2>
+        <AnimatedStudents variant="hero" />
+        <p>{translate(lang, 'cashOnly')}</p>
+        <div className="hero-chips">
+          <span className="hero-chip">✦ {translate(lang, 'tests')}</span>
+          <span className="hero-chip">✦ {translate(lang, 'attendance')}</span>
+          <span className="hero-chip">✦ {translate(lang, 'fees')}</span>
+          <span className="hero-chip">✦ {translate(lang, 'timetable')}</span>
+        </div>
+        <div className="ticker" aria-hidden="true"><div className="ticker-track">
+          {[...tickerItems, ...tickerItems].map((c, i) => <span key={i}>{c} •</span>)}
+        </div></div>
+      </aside>
+      <div className="login-wrap">
       <div className="login-card">
         <h1 style={{ margin: '0 0 4px', color: '#142D50' }}>READERS ACADEMY</h1>
         <p style={{ margin: '0 0 8px', color: '#5B6B80' }}>{translate(lang, 'tagline')} · {translate(lang, 'cashOnly')}</p>
@@ -212,6 +229,7 @@ function LoginScreen({ lang, setLang, needsSetup, setNeedsSetup, onDemoLogin }: 
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   )

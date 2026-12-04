@@ -3,6 +3,7 @@ import { useCollection, saveDoc, removeDoc, createAccount, nextStudentId, nextTe
 import { translate } from '../i18n'
 import { CLASSES, DEPARTMENTS, DAYS, gradeOf, type AttendanceRec, type ClassRec, type FeePayment, type FeeVoucher, type Homework, type Lang, type MonthlyTest, type ParentRec, type SalaryPayment, type Student, type Submission, type Teacher, type TestResult, type TimetableSlot, type UserProfile, type Announcement, type MessageRec } from '../types'
 import { Field, Modal, Search, Stat } from './Shared'
+import { AnimatedStudents } from './AnimatedStudents'
 
 export function useData() {
   const [students, setStudents] = useState<Student[]>([])
@@ -43,16 +44,31 @@ export function AdminDashboard({ lang, page, profile }: { lang: Lang; page: stri
   const presentPct = attToday.length ? Math.round((attToday.filter((a) => a.status === 'present').length / attToday.length) * 100) : 0
 
   if (page === 'dashboard') {
+    const ringR = 26
+    const ringC = 2 * Math.PI * ringR
     return (
       <div className="grid">
-        <div className="hero"><h1>{translate(lang, 'welcome')}, {profile.name}</h1><p>{translate(lang, 'cashOnly')}</p></div>
+        <div className="hero"><div className="hero-inner">
+          <div><h1>{translate(lang, 'welcome')}, {profile.name}</h1><p>{translate(lang, 'cashOnly')}</p></div>
+          <div className="hero-students"><AnimatedStudents variant="mini" /></div>
+          {attToday.length ? (
+            <div className="att-ring">
+              <svg width="64" height="64" viewBox="0 0 64 64" aria-label={`${translate(lang, 'attendanceToday')}: ${presentPct}%`}>
+                <circle cx="32" cy="32" r={ringR} fill="none" stroke="rgba(255,255,255,.3)" strokeWidth="7" />
+                <circle cx="32" cy="32" r={ringR} fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeDasharray={ringC} strokeDashoffset={ringC * (1 - presentPct / 100)} transform="rotate(-90 32 32)" />
+                <text x="32" y="37" textAnchor="middle" fill="#fff" fontSize="14" fontWeight="800">{presentPct}%</text>
+              </svg>
+              <div><b>{translate(lang, 'attendanceToday')}</b><span>{attToday.filter((a) => a.status === 'present').length} / {attToday.length} {translate(lang, 'present')}</span></div>
+            </div>
+          ) : null}
+        </div></div>
         <div className="grid stats">
-          <Stat label={translate(lang, 'totalStudents')} value={d.students.length} />
-          <Stat label={translate(lang, 'totalTeachers')} value={d.teachers.length} />
-          <Stat label={translate(lang, 'collected')} value={`PKR ${collected.toLocaleString()}`} />
-          <Stat label={translate(lang, 'pendingDues')} value={`PKR ${pending.toLocaleString()}`} />
-          <Stat label={translate(lang, 'attendanceToday')} value={attToday.length ? `${presentPct}%` : '—'} />
-          <Stat label={translate(lang, 'tests')} value={d.tests.filter((t) => t.month === month).length} />
+          <Stat icon="🎓" label={translate(lang, 'totalStudents')} value={d.students.length} />
+          <Stat icon="🧑‍🏫" label={translate(lang, 'totalTeachers')} value={d.teachers.length} />
+          <Stat icon="💵" label={translate(lang, 'collected')} value={`PKR ${collected.toLocaleString()}`} />
+          <Stat icon="⏳" label={translate(lang, 'pendingDues')} value={`PKR ${pending.toLocaleString()}`} />
+          <Stat icon="✓" label={translate(lang, 'attendanceToday')} value={attToday.length ? `${presentPct}%` : '—'} />
+          <Stat icon="📝" label={translate(lang, 'tests')} value={d.tests.filter((t) => t.month === month).length} />
         </div>
         <div className="card"><h3>{translate(lang, 'announcements')}</h3>
           {d.announcements.length === 0 ? <p>{translate(lang, 'noData')}</p> : d.announcements.slice(0, 5).map((a) => <p key={a.id}><b>{a.title}</b> — {a.body}</p>)}

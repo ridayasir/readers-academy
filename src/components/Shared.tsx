@@ -2,8 +2,8 @@ import { useState, type ReactNode } from 'react'
 import type { Lang } from '../types'
 import { translate } from '../i18n'
 
-export function Stat({ label, value }: { label: string; value: string | number }) {
-  return <div className="card stat"><b>{value}</b><span>{label}</span></div>
+export function Stat({ label, value, icon }: { label: string; value: string | number; icon?: string }) {
+  return <div className="card stat">{icon ? <span className="stat-icon" aria-hidden="true">{icon}</span> : null}<b>{value}</b><span>{label}</span></div>
 }
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return <div><label>{label}</label>{children}</div>
