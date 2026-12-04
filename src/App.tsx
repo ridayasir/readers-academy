@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth'
 import { auth, configMissing, projectId } from './firebase'
 import { createAdminAccount, loadProfile, signIn } from './lib'
+import { DEMO_EMAIL, DEMO_PASSWORD, DEMO_PROFILE, isDemoLogin } from './demo'
 import { translate } from './i18n'
 import type { Lang, Role, UserProfile } from './types'
 import { AdminDashboard } from './components/Admin'
@@ -16,7 +17,8 @@ const ROLES: Role[] = ['admin', 'student', 'teacher', 'parent']
 export default function App() {
   const [lang, setLang] = useState<Lang>('en')
   const [user, setUser] = useState<User | null>(null)
-  const [profile, setProfile] = useState<UserProfile | null>(null)
+  const [realProfile, setProfile] = useState<UserProfile | null>(null)
+  const [demoProfile, setDemoProfile] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [needsSetup, setNeedsSetup] = useState(false)
   const [page, setPage] = useState('dashboard')
@@ -55,8 +57,13 @@ export default function App() {
   }
   if (loading) return <div className="login-wrap"><div className="login-card"><p>Loading…</p></div></div>
 
-  if (!user || !profile) {
-    return <LoginScreen lang={lang} setLang={setLang} needsSetup={needsSetup} setNeedsSetup={setNeedsSetup} />
+  // Demo mode: a local demo Student session, no Firebase user.
+  const profile = realProfile || demoProfile
+  const effectiveUser = user || (demoProfile ? ({ uid: demoProfile.uid } as User) : null)
+  const isDemo = !!demoProfile && !user
+
+  if (!effectiveUser || !profile) {
+    return <LoginScreen lang={lang} setLang={setLang} needsSetup={needsSetup} setNeedsSetup={setNeedsSetup} onDemoLogin={() => setDemoProfile(DEMO_PROFILE)} />
   }
 
   const menu: Array<[string, string]> = [['dashboard', translate(lang, 'dashboard')]]
@@ -93,8 +100,9 @@ export default function App() {
         <div><div className="brand">READERS ACADEMY</div><div className="sub">{translate(lang, 'tagline')} · {projectId}</div></div>
         <div style={{ marginInlineStart: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>
           <span className="badge" style={{ background: '#fff', color: '#142D50' }}>{profile.name} · {translate(lang, profile.role)}</span>
+          {isDemo ? <span className="badge" style={{ background: '#E8EEF5', color: '#142D50' }}>{translate(lang, 'demoLogin')}</span> : null}
           <button className="btn ghost" style={{ background: '#fff' }} onClick={() => setLang(lang === 'en' ? 'ur' : 'en')}>{lang === 'en' ? 'اردو' : 'EN'}</button>
-          <button className="btn ghost" style={{ background: '#fff' }} onClick={() => signOut(auth)}>{translate(lang, 'signOut')} →</button>
+          <button className="btn ghost" style={{ background: '#fff' }} onClick={() => { if (isDemo) { setDemoProfile(null); return } signOut(auth) }}>{translate(lang, 'signOut')} →</button>
         </div>
       </header>
       <div className="layout">
@@ -115,8 +123,8 @@ export default function App() {
   )
 }
 
-function LoginScreen({ lang, setLang, needsSetup, setNeedsSetup }: {
-  lang: Lang; setLang: (l: Lang) => void; needsSetup: boolean; setNeedsSetup: (v: boolean) => void
+function LoginScreen({ lang, setLang, needsSetup, setNeedsSetup, onDemoLogin }: {
+  lang: Lang; setLang: (l: Lang) => void; needsSetup: boolean; setNeedsSetup: (v: boolean) => void; onDemoLogin: () => void
 }) {
   const [role, setRole] = useState<Role>('admin')
   const [loginId, setLoginId] = useState('')
@@ -131,6 +139,12 @@ function LoginScreen({ lang, setLang, needsSetup, setNeedsSetup }: {
   async function doLogin() {
     setError(''); setBusy(true)
     try {
+      // Demo-only Student account: local sample data, no Firebase user.
+      if (isDemoLogin(loginId, password)) {
+        if (role !== 'student') { setError(translate(lang, 'wrongRole', translate(lang, 'student'))); return }
+        onDemoLogin()
+        return
+      }
       await signIn(loginId, password, role)
     } catch (e: any) {
       const code = String(e?.code || e?.message || '')
@@ -190,6 +204,12 @@ function LoginScreen({ lang, setLang, needsSetup, setNeedsSetup }: {
               {translate(lang, 'signIn')} — {translate(lang, role)} →
             </button>
             <p style={{ color: '#5B6B80', fontSize: 13 }}>Use the login given to you by the academy. Admin creates student, teacher and parent logins after admission. Logins here use Firebase Auth (Email/Password), not Google sign-in.</p>
+            <div style={{ marginTop: 16, border: '2px solid #142D50', borderRadius: 12, padding: 14, background: '#E8EEF5' }}>
+              <b style={{ color: '#142D50' }}>{translate(lang, 'demoLogin')} — {translate(lang, 'demoStudent')}</b>
+              <p style={{ margin: '6px 0', fontSize: 14, color: '#142D50' }}>{translate(lang, 'loginId')}: <b>{DEMO_EMAIL}</b><br />{translate(lang, 'password')}: <b>{DEMO_PASSWORD}</b></p>
+              <p style={{ margin: '0 0 10px', fontSize: 13, color: '#5B6B80' }}>{translate(lang, 'demoNote')}</p>
+              <button className="btn ghost" type="button" onClick={() => { setRole('student'); setLoginId(DEMO_EMAIL); setPassword(DEMO_PASSWORD); setError('') }}>{translate(lang, 'useDemo')}</button>
+            </div>
           </div>
         )}
       </div>

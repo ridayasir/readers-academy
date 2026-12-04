@@ -38,6 +38,8 @@ const en: Dict = {
   testConnection: 'Test connection', syncRecords: 'Sync records to Firestore',
   connected: 'Connected', notEnabled: 'Not enabled yet', rulesNeeded: 'Rules needed', error: 'Error',
   storageSkipped: 'Storage is skipped — it needs the Blaze plan. Photos are kept as a note / link in the record.',
+  demoLogin: 'Demo Login', useDemo: 'Use demo', demoNote: 'Sample student account — read-only demo. No real data is changed.',
+  demoStudent: 'Demo Student',
 }
 const ur: Dict = {
   app: 'ریڈرز اکیڈمی', tagline: 'کلاس 8th تا گریجویشن',
@@ -76,6 +78,8 @@ const ur: Dict = {
   testConnection: 'کنکشن ٹیسٹ کریں', syncRecords: 'ریکارڈ فائر اسٹور میں بھیجیں',
   connected: 'منسلک', notEnabled: 'ابھی فعال نہیں', rulesNeeded: 'قواعد درکار ہیں', error: 'خرابی',
   storageSkipped: 'اسٹوریج چھوڑ دیا گیا — اس کے لیے Blaze پلان چاہیے۔ تصاویر ریکارڈ میں نوٹ / لنک کے طور پر رکھی جاتی ہیں۔',
+  demoLogin: 'ڈیمو لاگ ان', useDemo: 'ڈیمو استعمال کریں', demoNote: 'نمونہ طالب علم اکاؤنٹ — صرف دیکھنے کے لیے ڈیمو۔ کوئی اصل ڈیٹا تبدیل نہیں ہوتا۔',
+  demoStudent: 'ڈیمو طالب علم',
 }
 
 export function t(lang: Lang, key: string): string {

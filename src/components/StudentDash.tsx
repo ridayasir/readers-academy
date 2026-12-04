@@ -1,12 +1,16 @@
 import { useState } from 'react'
 import { saveDoc } from '../lib'
+import { DEMO_DATA } from '../demo'
 import { translate } from '../i18n'
 import { gradeOf, type Lang, type UserProfile } from '../types'
 import { Stat } from './Shared'
 import { useData } from './Admin'
 
 export function StudentDashboard({ lang, page, profile }: { lang: Lang; page: string; profile: UserProfile }) {
-  const d = useData()
+  const live = useData()
+  // Demo mode: sample data only — nothing is read from or written to Firebase.
+  const isDemo = profile.uid === 'demo-student'
+  const d = isDemo ? DEMO_DATA : live
   const me = d.students.find((s) => s.id === profile.studentId)
   const myTests = me ? d.tests.filter((t) => t.classId === me.classId) : []
   const myResults = me ? d.results.filter((r) => r.studentId === me.id) : []
@@ -36,7 +40,7 @@ export function StudentDashboard({ lang, page, profile }: { lang: Lang; page: st
           {myResults.length === 0 ? <p>{translate(lang, 'noData')}</p> : null}</div>
         <div className="card"><h3>{translate(lang, 'homework')}</h3>
           {myHw.map((h) => { const sub = d.submissions.find((s) => s.homeworkId === h.id && s.studentId === me?.id); return <div key={h.id}><b>{h.title}</b> — {h.subject} · due {h.dueDate}<br />{h.description}
-            {sub ? <p>Submitted ✓ {sub.feedback ? `Feedback: ${sub.feedback}` : ''}</p> : <div style={{ display: 'flex', gap: 8, marginTop: 6 }}><input value={text[h.id] || ''} onChange={(e) => setText({ ...text, [h.id]: e.target.value })} placeholder="Your answer / work…" /><button className="btn" onClick={() => saveDoc('submissions', null, { homeworkId: h.id, studentId: me!.id, text: text[h.id] || '' })}>Submit</button></div>}
+            {sub ? <p>Submitted ✓ {sub.feedback ? `Feedback: ${sub.feedback}` : ''}</p> : isDemo ? <p style={{ color: '#5B6B80', fontSize: 13, marginTop: 6 }}>{translate(lang, 'demoNote')}</p> : <div style={{ display: 'flex', gap: 8, marginTop: 6 }}><input value={text[h.id] || ''} onChange={(e) => setText({ ...text, [h.id]: e.target.value })} placeholder="Your answer / work…" /><button className="btn" onClick={() => saveDoc('submissions', null, { homeworkId: h.id, studentId: me!.id, text: text[h.id] || '' })}>Submit</button></div>}
           </div> })}
           {myHw.length === 0 ? <p>{translate(lang, 'noData')}</p> : null}</div>
         <div className="card"><h3>{translate(lang, 'fees')}</h3>
