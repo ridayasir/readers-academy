@@ -40,6 +40,7 @@ const en: Dict = {
   storageSkipped: 'Storage is skipped — it needs the Blaze plan. Photos are kept as a note / link in the record.',
   demoLogin: 'Demo Login', useDemo: 'Use demo', demoNote: 'Sample student account — read-only demo. No real data is changed.',
   demoStudent: 'Demo Student',
+  demoAdmin: 'Demo Admin', demoAdminNote: 'Sample admin account — read-only demo with sample students, teachers, fees and tests. No real data is changed.',
 }
 const ur: Dict = {
   app: 'ریڈرز اکیڈمی', tagline: 'کلاس 8th تا گریجویشن',
@@ -80,6 +81,7 @@ const ur: Dict = {
   storageSkipped: 'اسٹوریج چھوڑ دیا گیا — اس کے لیے Blaze پلان چاہیے۔ تصاویر ریکارڈ میں نوٹ / لنک کے طور پر رکھی جاتی ہیں۔',
   demoLogin: 'ڈیمو لاگ ان', useDemo: 'ڈیمو استعمال کریں', demoNote: 'نمونہ طالب علم اکاؤنٹ — صرف دیکھنے کے لیے ڈیمو۔ کوئی اصل ڈیٹا تبدیل نہیں ہوتا۔',
   demoStudent: 'ڈیمو طالب علم',
+  demoAdmin: 'ڈیمو ایڈمن', demoAdminNote: 'نمونہ ایڈمن اکاؤنٹ — صرف دیکھنے کے لیے ڈیمو، نمونہ طلبہ، اساتذہ، فیس اور ٹیسٹ کے ساتھ۔ کوئی اصل ڈیٹا تبدیل نہیں ہوتا۔',
 }
 
 export function t(lang: Lang, key: string): string {

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useCollection, saveDoc, removeDoc, createAccount, nextStudentId, nextTeacherId, notify, getAll } from '../lib'
+import { DEMO_DATA } from '../demo'
 import { translate } from '../i18n'
 import { CLASSES, DEPARTMENTS, DAYS, gradeOf, type AttendanceRec, type ClassRec, type FeePayment, type FeeVoucher, type Homework, type Lang, type MonthlyTest, type ParentRec, type SalaryPayment, type Student, type Submission, type Teacher, type TestResult, type TimetableSlot, type UserProfile, type Announcement, type MessageRec } from '../types'
 import { Field, Modal, Search, Stat } from './Shared'
@@ -34,7 +35,11 @@ export function useData() {
 }
 
 export function AdminDashboard({ lang, page, profile }: { lang: Lang; page: string; profile: UserProfile }) {
-  const d = useData()
+  const live = useData()
+  // Demo Admin: local sample data only — nothing is read from Firebase,
+  // and the lib write guard blocks all saves/deletes in demo mode.
+  const isDemo = profile.uid === 'demo-admin'
+  const d = isDemo ? DEMO_DATA : live
   const [q, setQ] = useState('')
   const today = new Date().toISOString().slice(0, 10)
   const month = today.slice(0, 7)

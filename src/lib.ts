@@ -10,6 +10,16 @@ import { CLASSES, DEPARTMENTS, nextId, type Role, type UserProfile } from './typ
 export const now = () => Date.now()
 const coll = (name: string) => collection(db, name)
 
+/** Demo mode: local sample data only. When on, all writes are blocked. */
+let demoMode = false
+export function setDemoMode(v: boolean) { demoMode = v }
+export function isDemoMode() { return demoMode }
+function demoBlocked(): boolean {
+  if (!demoMode) return false
+  alert('Demo mode is read-only — no changes are saved and nothing is written to Firebase.')
+  return true
+}
+
 export function useCollection<T extends { id?: string }>(name: string, setter: Dispatch<SetStateAction<T[]>>, deps: unknown[] = []) {
   useEffect(() => {
     const unsub = onSnapshot(query(coll(name), orderBy('createdAt', 'desc')), (snap) => {
@@ -21,11 +31,15 @@ export function useCollection<T extends { id?: string }>(name: string, setter: D
 }
 
 export async function saveDoc(name: string, id: string | null, data: Record<string, unknown>) {
+  if (demoBlocked()) return id ?? 'demo'
   if (id) { await updateDoc(doc(db, name, id), { ...data }); return id }
   const ref = await addDoc(coll(name), { ...data, createdAt: now() })
   return ref.id
 }
-export async function removeDoc(name: string, id: string) { await deleteDoc(doc(db, name, id)) }
+export async function removeDoc(name: string, id: string) {
+  if (demoBlocked()) return
+  await deleteDoc(doc(db, name, id))
+}
 export async function getAll<T>(name: string): Promise<T[]> {
   const snap = await getDocs(query(coll(name), orderBy('createdAt', 'desc')))
   return snap.docs.map((d) => ({ id: d.id, ...(d.data() as DocumentData) }) as T)
@@ -66,6 +80,7 @@ export async function createAccount(opts: {
   linkedStudentIds?: string[]; assignedClassIds?: string[]; assignedSubjects?: string[]
 }): Promise<UserProfile> {
   const secAuth = getAuth(secondaryApp())
+  if (demoBlocked()) throw new Error('Demo mode is read-only.')
   const cred = await createUserWithEmailAndPassword(secAuth, opts.email, opts.password)
   const profile: UserProfile = {
     uid: cred.user.uid, role: opts.role, loginId: opts.email, name: opts.name, email: opts.email,
@@ -106,6 +121,7 @@ export async function loadProfile(uid: string): Promise<UserProfile | null> {
 }
 
 export async function notify(uid: string, title: string, body: string) {
+  if (demoMode) return
   await addDoc(coll('notifications'), { uid, title, body, read: false, createdAt: now() })
 }
 
